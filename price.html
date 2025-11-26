@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Прайс-лист • Москва-Live</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <a href="index.html" class="logo">Москва-Live</a>
+
+    <nav class="nav" id="navMenu">
+      <a href="index.html" class="nav-link">Главная</a>
+      <a href="price.html" class="nav-link active">Прайс</a>
+      <a href="news.html" class="nav-link">Новости</a>
+      <a href="profile.html" class="nav-link">Профиль</a>
+      <a href="login.html" id="loginLink" class="nav-link">Вход</a>
+      <a href="register.html" id="registerLink" class="nav-link">Регистрация</a>
+      <button id="logoutBtn" class="nav-btn" style="display:none;">Выйти</button>
+    </nav>
+
+    <button class="burger" id="burger" aria-label="Меню">Menu</button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="page-title">
+    <h1>Прайс-лист</h1>
+    <p>Все услуги ВГТРК «Москва-Live» — 2025 год</p>
+  </section>
+
+  <div class="price-sections">
+
+    <div class="price-block">
+      <h2>А) Реклама для набора в организацию</h2>
+      <table class="price-table">
+        <tr><td>Разовый эфир</td><td>300 000 ₽</td></tr>
+        <tr><td>«Бронза» — 2 эфира × 3 дня</td><td>900 000 ₽</td></tr>
+        <tr><td>«Серебро» — 3 эфира × 3 дня</td><td>1 350 000 ₽</td></tr>
+        <tr><td>«Золото» — 2 эфира × 5 дней</td><td>1 500 000 ₽</td></tr>
+        <tr><td>«Платина» — 2 эфира × 7 дней</td><td>2 100 000 ₽</td></tr>
+        <tr><td>«Премиум» — 3 эфира × 5 дней</td><td>2 250 000 ₽</td></tr>
+        <tr><td>«VIP» — 3 эфира × 7 дней</td><td>3 150 000 ₽</td></tr>
+        <tr><td>«Уникальный» — индивидуально</td><td>по договорённости</td></tr>
+      </table>
+    </div>
+
+    <div class="price-block">
+      <h2>Б) Реклама бизнеса и мероприятий</h2>
+      <table class="price-table">
+        <tr><td>Разовый эфир</td><td>300 000 ₽</td></tr>
+        <tr><td>«Бронза» — 2 эфира × 3 дня</td><td>780 000 ₽</td></tr>
+        <tr><td>«Серебро» — 3 эфира × 3 дня</td><td>1 170 000 ₽</td></tr>
+        <tr><td>«Золото» — 2 эфира × 5 дней</td><td>1 300 000 ₽</td></tr>
+        <tr><td>«Платина» — 2 эфира × 7 дней</td><td>1 820 000 ₽</td></tr>
+        <tr><td>«Премиум» — 3 эфира × 5 дней</td><td>1 950 000 ₽</td></tr>
+        <tr><td>«VIP» — 3 эфира × 7 дней</td><td>2 730 000 ₽</td></tr>
+        <tr><td>«Уникальный» — индивидуально</td><td>по договорённости</td></tr>
+      </table>
+    </div>
+
+    <div class="price-block">
+      <h2>В–Ж) Остальные услуги</h2>
+      <p style="text-align:center; padding:20px; opacity:0.9;">
+        Эксклюзивные пакеты, создание журналов, песни на заказ, свадьбы, розыгрыши и т.д.<br>
+        Цены от 500 000 ₽ до 5 000 000+ ₽ — рассчитываются индивидуально.<br>
+        По всем вопросам: <strong>Discord: msklive</strong> или в ЛС руководству.
+      </p>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <p>© 2025 ВГТРК Москва-Live • Все права защищены</p>
+  </div>
+</footer>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Смена темы">Sun</button>
+
+<script src="js/auth.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("themeToggle");
+  const root = document.documentElement;
+  const saved = localStorage.getItem("theme") || "dark";
+  root.setAttribute("data-theme", saved);
+  btn.textContent = saved === "dark" ? "Sun" : "Moon";
+
+  btn.onclick = () => {
+    const current = root.getAttribute("data-theme");
+    const newTheme = current === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", newTheme);
+    localStorage.setItem("theme", newTheme);
+    btn.textContent = newTheme === "dark" ? "Sun" : "Moon";
+  };
+
+  const burger = document.getElementById("burger");
+  const nav = document.getElementById("navMenu");
+  if (burger && nav) {
+    burger.onclick = () => nav.classList.toggle("active");
+  }
+
+  if (typeof updateAuthUI === "function") updateAuthUI();
+});
+</script>
+<script src="js/auth.js"></script>
+</body>
+</html>

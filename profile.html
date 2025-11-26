@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Профиль • Москва-Live</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <a href="index.html" class="logo">Москва-Live</a>
+    <nav class="nav" id="navMenu">
+      <a href="index.html" class="nav-link">Главная</a>
+      <a href="price.html" class="nav-link">Прайс</a>
+      <a href="news.html" class="nav-link">Новости</a>
+      <a href="profile.html" class="nav-link active">Профиль</a>
+      <a href="login.html" id="loginLink" class="nav-link">Вход</a>
+      <a href="register.html" id="registerLink" class="nav-link">Регистрация</a>
+      <button id="logoutBtn" class="nav-btn" style="display:none;">Выйти</button>
+    </nav>
+    <button class="burger" id="burger" aria-label="Меню">Menu</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="profile-page">
+
+    <div id="notLoggedIn" style="display:none; text-align:center; padding:120px 20px;">
+      <h1 style="font-size:4rem;">Вы не авторизованы</h1>
+      <p style="font-size:1.4rem; opacity:0.8; margin:20px 0;">Войдите или зарегистрируйтесь</p>
+      <a href="login.html" class="hero-btn btn-register">Войти</a>
+      <a href="register.html" class="hero-btn btn-login">Регистрация</a>
+    </div>
+
+    <div id="profileContent" style="display:none;">
+
+      <div class="profile-header">
+        <div class="profile-bg" id="profileBg"></div>
+        
+        <label class="bg-edit" id="bgEditBtn" style="display:none;">Изменить обложку<input type="file" id="bgInput" accept="image/*"></label>
+
+        <!-- АВАТАРКА — ИСПРАВЛЕНО! -->
+        <div class="profile-avatar">
+          <img id="avatarImg" src="https://via.placeholder.com/180/00d4ff/000000?text=А" alt="Аватар">
+          <label class="avatar-edit" id="avatarEditBtn" style="display:none;">Изменить<input type="file" id="avatarInput" accept="image/*"></label>
+        </div>
+
+        <h1 id="profileName">Имя Фамилия</h1>
+        <p id="profileStatus">Журналист ВГТРК Москва-Live</p>
+      </div>
+
+      <div class="profile-body">
+        <div class="profile-info">
+          <div class="info-item"><strong>Ник в игре:</strong> <span id="profileNick">Гость</span></div>
+          <div class="info-item">
+            <strong>Email:</strong> <span id="profileEmail">—</span>
+            <button id="toggleEmailBtn" class="toggle-btn" style="display:none;">Скрыть email</button>
+          </div>
+          <div class="info-item"><strong>Должность:</strong> <span id="profileRole">Зритель</span></div>
+          <div class="info-item"><strong>Дата регистрации:</strong> <span id="profileDate">—</span></div>
+        </div>
+
+        <div class="profile-signature">
+          <strong>Подпись:</strong>
+          <p id="profileBio" contenteditable="false" placeholder="Расскажите о себе..."></p>
+        </div>
+
+        <div class="staff-section" id="staffSection" style="margin-top:30px; padding:20px; background:rgba(0,212,255,0.1); border-radius:16px; border:1px solid var(--border); display:none;">
+          <strong style="color:var(--accent); font-size:1.3rem;">Принятие на работу</strong>
+          <p style="opacity:0.9; margin:10px 0;">Введите код от руководства:</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <input type="text" id="staffCode" placeholder="Код доступа" style="padding:14px; border-radius:12px; border:1px solid var(--accent); background:rgba(0,212,255,0.1); color:white; min-width:260px;">
+            <button id="applyStaffCode" class="btn-primary">Применить</button>
+          </div>
+          <p id="staffStatus" style="margin-top:10px; min-height:24px;"></p>
+        </div>
+
+        <div class="friends-section" style="margin-top:40px; padding:24px; background:rgba(0,212,255,0.08); border-radius:16px; border:1px solid var(--border);">
+          <strong style="color:var(--accent); font-size:1.4rem;">Друзья <span id="friendsCount">(0)</span></strong>
+          <div id="friendsList" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:16px; margin-top:16px;"></div>
+          <div id="friendAction" style="margin-top:20px; text-align:center;"></div>
+        </div>
+
+        <button class="btn-primary" id="saveProfile" style="margin-top:30px; display:none;">Сохранить изменения</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer><div class="container"><p>© 2025 ВГТРК Москва-Live</p></div></footer>
+<button class="theme-toggle" id="themeToggle">Sun</button>
+
+<script src="js/auth.js"></script>
+<script src="js/common.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+  if (!currentUser) {
+    document.getElementById("notLoggedIn").style.display = "block";
+    document.getElementById("profileContent").style.display = "none";
+    return;
+  }
+
+  document.getElementById("profileContent").style.display = "block";
+
+  const users = JSON.parse(localStorage.getItem("users") || "[]");
+  const friendsData = JSON.parse(localStorage.getItem("friends") || "{}");
+  const urlParams = new URLSearchParams(window.location.search);
+  const viewedEmail = urlParams.get("user") || currentUser.email;
+  const isOwnProfile = viewedEmail === currentUser.email;
+  const viewedUser = users.find(u => u.email === viewedEmail) || currentUser;
+  const profileKey = "profile_" + viewedEmail;
+  const saved = JSON.parse(localStorage.getItem(profileKey)) || {};
+
+  document.getElementById("profileName").textContent = viewedUser.name || "Без имени";
+  document.getElementById("profileNick").textContent = viewedUser.nickname || "Гость";
+  document.getElementById("profileEmail").textContent = isOwnProfile || !saved.hideEmail ? viewedUser.email : "скрыт";
+  document.getElementById("profileRole").textContent = 
+    viewedUser.role === "admin" ? "Администратор" :
+    viewedUser.role === "Сотрудник Москва-Live" ? "Сотрудник Москва-Live" :
+    viewedUser.role === "Журналист" ? "Журналист" :
+    viewedUser.role === "Руководитель" ? "Руководитель" : "Зритель";
+  document.getElementById("profileDate").textContent = viewedUser.regDate ? new Date(viewedUser.regDate).toLocaleDateString("ru-RU") : "—";
+
+  if (saved.bio) document.getElementById("profileBio").textContent = saved.bio;
+  if (saved.avatar) document.getElementById("avatarImg").src = saved.avatar;
+  if (saved.bg) document.getElementById("profileBg").style.backgroundImage = `url(${saved.bg})`;
+
+  if (isOwnProfile) {
+    document.getElementById("avatarEditBtn").style.display = "block";
+    document.getElementById("bgEditBtn").style.display = "block";
+    document.getElementById("toggleEmailBtn").style.display = "inline-block";
+    document.getElementById("saveProfile").style.display = "block";
+    document.getElementById("profileBio").contentEditable = true;
+    document.getElementById("staffSection").style.display = (currentUser.role && currentUser.role !== "user") ? "none" : "block";
+
+    document.getElementById("toggleEmailBtn").onclick = () => {
+      localStorage.setItem(profileKey, JSON.stringify({...saved, hideEmail: !saved.hideEmail}));
+      location.reload();
+    };
+
+    const readFile = (file, cb) => { const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(file); };
+    const save = data => localStorage.setItem(profileKey, JSON.stringify({...saved, ...data}));
+
+    document.getElementById("avatarInput").onchange = e => e.target.files[0] && readFile(e.target.files[0], url => { document.getElementById("avatarImg").src = url; save({avatar: url}); });
+    document.getElementById("bgInput").onchange = e => e.target.files[0] && readFile(e.target.files[0], url => { document.getElementById("profileBg").style.backgroundImage = `url(${url})`; save({bg: url}); });
+    document.getElementById("saveProfile").onclick = () => { save({bio: document.getElementById("profileBio").textContent.trim()}); alert("Профиль сохранён!"); };
+
+    const VALID_CODES = { "MSKLIVE2025": "Сотрудник Москва-Live", "REPORTER777": "Журналист", "DIRECTORKEY": "Руководитель", "ADMIN1337": "Администратор" };
+    const used = JSON.parse(localStorage.getItem("usedStaffCodes") || "{}");
+    document.getElementById("applyStaffCode").onclick = () => {
+      const code = document.getElementById("staffCode").value.trim().toUpperCase();
+      const status = document.getElementById("staffStatus");
+      if (!code || used[code] || !VALID_CODES[code]) return status.textContent = "Неверный или использованный код!", status.style.color = "#ff4444";
+      const newRole = VALID_CODES[code];
+      users.forEach(u => u.email === currentUser.email && (u.role = newRole));
+      localStorage.setItem("users", JSON.stringify(users));
+      localStorage.setItem("currentUser", JSON.stringify({...currentUser, role: newRole}));
+      used[code] = true; localStorage.setItem("usedStaffCodes", JSON.stringify(used));
+      document.getElementById("staffSection").innerHTML = `<p style="color:#00ff88; font-weight:700;">Поздравляем! Ты теперь — ${newRole}!</p>`;
+      setTimeout(() => location.reload(), 2000);
+    };
+  }
+
+  // ДРУЗЬЯ
+  const myFriends = (friendsData[currentUser.email] = friendsData[currentUser.email] || {friends: [], requests: []});
+  const theirFriends = (friendsData[viewedEmail] = friendsData[viewedEmail] || {friends: [], requests: []});
+
+  const friendsList = document.getElementById("friendsList");
+  const countEl = document.getElementById("friendsCount");
+  const friendAction = document.getElementById("friendAction");
+
+  const renderFriends = () => {
+    friendsList.innerHTML = "";
+    theirFriends.friends.forEach(email => {
+      const friend = users.find(u => u.email === email);
+      if (!friend) return;
+      const fSaved = JSON.parse(localStorage.getItem("profile_" + email)) || {};
+      const div = document.createElement("div");
+      div.style.textAlign = "center";
+      div.innerHTML = `
+        <a href="profile.html?user=${email}">
+          <img src="${fSaved.avatar || 'https://via.placeholder.com/80/00d4ff/000?text=' + (friend.nickname?.[0]||'?')}" 
+               style="width:80px;height:80px;border-radius:50%;border:3px solid var(--accent);object-fit:cover;">
+          <p style="margin:8px 0 0;font-weight:600;">${friend.nickname || friend.name}</p>
+        </a>`;
+      friendsList.appendChild(div);
+    });
+    countEl.textContent = `(${theirFriends.friends.length})`;
+  };
+  renderFriends();
+
+  if (!isOwnProfile) {
+    const isFriend = myFriends.friends.includes(viewedEmail);
+    const hasRequest = theirFriends.requests.includes(currentUser.email);
+    if (isFriend) {
+      friendAction.innerHTML = `<button class="btn-primary" style="background:#d32f2f;" onclick="removeFriend('${viewedEmail}')">Убрать из друзей</button>`;
+    } else if (hasRequest) {
+      friendAction.innerHTML = `<p style="color:#ffeb3b; font-weight:600;">Заявка отправлена</p>`;
+    } else {
+      friendAction.innerHTML = `<button class="btn-primary" onclick="sendRequest('${viewedEmail}')">Добавить в друзья</button>`;
+    }
+  }
+
+  window.sendRequest = email => { theirFriends.requests.push(currentUser.email); localStorage.setItem("friends", JSON.stringify(friendsData)); location.reload(); };
+  window.removeFriend = email => {
+    myFriends.friends = myFriends.friends.filter(e => e !== email);
+    theirFriends.friends = theirFriends.friends.filter(e => e !== currentUser.email);
+    localStorage.setItem("friends", JSON.stringify(friendsData));
+    location.reload();
+  };
+});
+</script>
+
+<!-- ИСПРАВЛЕННЫЕ СТИЛИ АВАТАРКИ -->
+<style>
+.profile-header { position: relative; padding-top: 80px; }
+.profile-bg { 
+  position: absolute; top: 0; left: 0; width: 100%; height: 280px; 
+  background: linear-gradient(135deg, #00d4ff, #090979); background-size: cover; background-position: center;
+  border-radius: 20px; z-index: 1;
+}
+.profile-avatar {
+  position: relative; z-index: 2; width: 180px; height: 180px; margin: -90px auto 20px;
+  border: 6px solid var(--bg); border-radius: 50%; overflow: hidden; background: #000;
+}
+.profile-avatar img {
+  width: 100% !important; height: 100% !important; object-fit: cover; display: block;
+}
+.bg-edit, .avatar-edit {
+  position: absolute; background: var(--accent); color: #000; padding: 10px 20px; border-radius: 30px;
+  cursor: pointer; font-weight: 700; font-size: 0.95rem; z-index: 10; transition: 0.3s;
+}
+.bg-edit:hover, .avatar-edit:hover { transform: scale(1.05); }
+.bg-edit { top: 20px; right: 20px; }
+.avatar-edit { bottom: 12px; left: 50%; transform: translateX(-50%); }
+.bg-edit input, .avatar-edit input { display: none; }
+</style>
+
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Регистрация • Москва-Live</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <a href="index.html" class="logo">Москва-Live</a>
+
+    <nav class="nav" id="navMenu">
+      <a href="index.html" class="nav-link">Главная</a>
+      <a href="price.html" class="nav-link">Прайс</a>
+      <a href="profile.html" class="nav-link">Профиль</a>
+      <a href="login.html" id="loginLink" class="nav-link">Вход</a>
+      <a href="register.html" id="registerLink" class="nav-link">Регистрация</a>
+      <button id="logoutBtn" class="nav-btn" style="display:none;">Выйти</button>
+    </nav>
+
+    <button class="burger" id="burger" aria-label="Меню">Menu</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="auth-card">
+    <h1>Регистрация</h1>
+    <p>Присоединяйся к самому крупному СМИ сервера</p>
+
+    <form id="registerForm" class="auth-form">
+      <input type="text" placeholder="Ваше имя" id="regName" required />
+      <input type="text" placeholder="Никнейм в игре" id="regNickname" required />
+      <input type="email" placeholder="Email" id="regEmail" required />
+      <input type="password" placeholder="Придумайте пароль" id="regPassword" required />
+      <input type="password" placeholder="Повторите пароль" id="regPassword2" required />
+
+      <button type="submit" class="btn btn-primary">Создать аккаунт</button>
+    </form>
+
+    <p class="auth-footer">
+      Уже есть аккаунт? <a href="login.html">Войти</a>
+    </p>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <p>© 2025 ВГТРК Москва-Live • Все права защищены</p>
+  </div>
+</footer>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Смена темы">☀</button>
+
+<script>
+// РАБОЧАЯ СМЕНА ТЕМЫ + БУРГЕР + АВТОРИЗАЦИЯ
+document.addEventListener("DOMContentLoaded", () => {
+  const toggleBtn = document.getElementById("themeToggle");
+  const root = document.documentElement;
+
+  // Загружаем тему
+  const saved = localStorage.getItem("theme") || "dark";
+  root.setAttribute("data-theme", saved);
+  toggleBtn.textContent = saved === "dark" ? "☀" : "☾";
+
+  // Переключение
+  toggleBtn.onclick = () => {
+    const current = root.getAttribute("data-theme");
+    const newTheme = current === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", newTheme);
+    localStorage.setItem("theme", newTheme);
+    toggleBtn.textContent = newTheme === "dark" ? "☀" : "☾";
+  };
+
+  // Бургер
+  const burger = document.getElementById("burger");
+  const nav = document.getElementById("navMenu");
+  if (burger && nav) burger.onclick = () => nav.classList.toggle("active");
+
+  // Авторизация
+  if (typeof updateAuthUI === "function") updateAuthUI();
+});
+</script>
+<button class="theme-toggle" id="themeToggle" aria-label="Смена темы">☀</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("themeToggle");
+  const root = document.documentElement;
+  
+  // Загружаем тему
+  const saved = localStorage.getItem("theme") || "dark";
+  root.setAttribute("data-theme", saved);
+  btn.textContent = saved === "dark" ? "☀" : "☾";
+
+  // Переключение
+  btn.onclick = () => {
+    const current = root.getAttribute("data-theme");
+    const newTheme = current === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", newTheme);
+    localStorage.setItem("theme", newTheme);
+    btn.textContent = newTheme === "dark" ? "☀" : "☾";
+  };
+
+  // Бургер
+  const burger = document.getElementById("burger");
+  const nav = document.getElementById("navMenu");
+  if (burger && nav) burger.onclick = () => nav.classList.toggle("active");
+
+  // Авторизация
+  if (typeof updateAuthUI === "function") updateAuthUI();
+});
+</script>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Смена темы">Sun</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("themeToggle");
+  const root = document.documentElement;
+  const saved = localStorage.getItem("theme") || "dark";
+  root.setAttribute("data-theme", saved);
+  btn.textContent = saved === "dark" ? "Sun" : "Moon";
+
+  btn.onclick = () => {
+    const current = root.getAttribute("data-theme");
+    const newTheme = current === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", newTheme);
+    localStorage.setItem("theme", newTheme);
+    btn.textContent = newTheme === "dark" ? "Sun" : "Moon";
+  };
+
+  // Бургер-меню — теперь точно работает
+  const burger = document.getElementById("burger");
+  const nav = document.getElementById("navMenu");
+  if (burger && nav) {
+    burger.onclick = () => nav.classList.toggle("active");
+  }
+});
+</script>
+<script src="js/auth.js"></script>
+</body>
+</html>

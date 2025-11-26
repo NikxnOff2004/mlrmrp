@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Новости • Москва-Live</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ШАПКА (как везде) -->
+  <header class="header">
+    <div class="container">
+      <a href="index.html" class="logo">Москва-Live</a>
+      <nav class="nav" id="navMenu">
+        <a href="index.html" class="nav-link">Главная</a>
+        <a href="price.html" class="nav-link">Прайс</a>
+        <a href="news.html" class="nav-link active">Новости</a>
+        <a href="profile.html" class="nav-link">Профиль</a>
+        <a href="login.html" id="loginLink" class="nav-link">Вход</a>
+        <a href="register.html" id="registerLink" class="nav-link">Регистрация</a>
+        <button id="logoutBtn" class="nav-btn" style="display:none;">Выйти</button>
+      </nav>
+      <button class="burger" id="burger">Menu</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Новости и репортажи</h1>
+    <div id="postsContainer"></div>
+  </main>
+
+  <footer><div class="container"><p>© 2025 ВГТРК Москва-Live</p></div></footer>
+  <button class="theme-toggle" id="themeToggle">Sun</button>
+
+  <script src="js/auth.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    // Загрузка новостей
+    const posts = JSON.parse(localStorage.getItem("publishedPosts") || "[]").reverse();
+    const container = document.getElementById("postsContainer");
+    
+    if (posts.length === 0) {
+      container.innerHTML = "<p style='text-align:center;opacity:0.7;font-size:1.4rem;'>Пока новостей нет...</p>";
+    }
+
+    posts.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "price-block";
+      card.innerHTML = `
+        <h2>${p.title}</h2>
+        <p><strong>Автор:</strong> ${p.author} • ${new Date(p.date).toLocaleDateString("ru-RU")}</p>
+        <p style="margin:20px 0; line-height:1.7;">${p.text.replace(/\n/g, "<br>")}</p>
+        ${p.media ? `<img src="${p.media}" style="max-width:100%; border-radius:16px; margin:20px 0;">` : ""}
+      `;
+      container.appendChild(card);
+    });
+  </script>
+</body>
+</html>
